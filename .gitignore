@@ -1,0 +1,17 @@
+# Only the site ships. Raw originals stay on your PC.
+images/i,me/
+images/kshitij/
+images/manasparsh/
+images/rerandingwars/
+images/tf/
+images/web/tf-banner100-top.webp
+previews/
+preview_*.png
+*_backup_*/
+portfolio_backup*/
+*.psd
+*.fig
+*.jpg.jpeg
+.DS_Store
+Thumbs.db
+desktop.ini
