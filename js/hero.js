@@ -1,8 +1,7 @@
-/* Tarun Challa — hero
-   One number drives everything: `split`
-     0  = neutral (river on the diagonal)
-    +1  = Design open (river slides down-right, design ≈ 65%)
-    -1  = Data open   (river slides up-left,   data   ≈ 65%)
+/* Tarun Challa — hero (static since Dec 15: no hover, no sliding)
+   JS only draws the diagonal river, clips the two paper sides to it and lays
+   the name letters along it. Runs on load, resize and web-font load. Nothing per frame.
+   The old interactive version is in ../portfolio_backup_2026-12-15.
 */
 (() => {
   "use strict";
@@ -12,23 +11,12 @@
 
   const sideD = hero.querySelector(".side--design");
   const sideA = hero.querySelector(".side--data");
-  const artD = hero.querySelector(".art--design");
-  const artA = hero.querySelector(".art--data");
   const ripples = [...hero.querySelectorAll(".ripple")];
-  const riverSvg = hero.querySelector(".river__svg");
-  const nameEl = hero.querySelector(".name");
   const lettersBox = hero.querySelector(".name__letters");
   const tag = hero.querySelector(".tag");
-  const panels = { design: hero.querySelector(".panel--design"), data: hero.querySelector(".panel--data") };
-  const labels = { design: hero.querySelector("#lbl-design"), data: hero.querySelector("#lbl-data") };
-
-  const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
-  const touchMQ = matchMedia("(hover: none)");
 
   // ---------- tunables ----------
   const CFG = {
-    shift: 0.17,      // how far the river slides (fraction of height) when a side opens
-    parallax: 0.55,   // how much each sheet's art slides with the river
     maxAngle: 33,          // river never steeper than this on wide screens
     maxAnglePortrait: 40,  // phones: a bit steeper so the name gets more room
     samples: 160,
@@ -49,7 +37,6 @@
   const jitA = Array.from({ length: N + 1 }, () => rand() * 2 - 1);
 
   let W = 0, H = 0;
-  let cur = 0, target = 0, raf = 0, last = 0;
   let chips = [], tagW = 0, tagH = 0, chipH = 0;
 
   // ---------- geometry ----------
@@ -60,7 +47,7 @@
     const a = Math.min(0.56, 0.5 * Math.tan((ang * Math.PI) / 180) * (W / H));
     const yAt = x => H * (0.5 + (0.5 - x / W) * 2 * a);
     const x0 = -0.06 * W, x1 = 1.06 * W;
-    const off = split * CFG.shift * H;
+    const off = 0;
     const y0 = yAt(x0) + off, y1 = yAt(x1) + off;
     const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
     const nx = -dy / L, ny = dx / L; // normal → points into the data side
@@ -196,10 +183,11 @@
   }
 
   // ---------- render ----------
-  // static layout: everything that depends on the shape (runs on load/resize only)
+  // Static homepage: the river sits on the diagonal and never moves.
+  // Everything here runs on load / resize / font load only. No per-frame work.
   function layout() {
-    P = Math.round(0.32 * H);
-    hero.style.setProperty("--pad", P + "px");
+    P = 0;
+    hero.style.setProperty("--pad", "0px");
     const g = geom(0);
     const [dp, ep] = clipPaths(g);
     sideD.style.clipPath = `path("${dp}")`;
@@ -208,85 +196,10 @@
     ripples[1].setAttribute("d", offsetLine(g, 0.02, 0.18));
     ripples[2].setAttribute("d", offsetLine(g, 0.26, 0.3));
     placeName(g);
-    render();
   }
 
-  // per-frame: only transforms (compositor-friendly)
-  function render() {
-    const off = cur * CFG.shift * H;
-    const t = `translate3d(0,${f(off)}px,0)`;
-    sideD.style.transform = t;
-    sideA.style.transform = t;
-    riverSvg.style.transform = t;
-    nameEl.style.transform = t;
-    const slide = f(-off * (1 - CFG.parallax)) + "px";
-    artD.style.setProperty("--slide", slide);
-    artA.style.setProperty("--slide", slide);
-  }
-
-  function tick(now) {
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0.016));
-    last = now;
-    cur += (target - cur) * (1 - Math.exp(-dt * 6.5));
-    if (Math.abs(target - cur) < 0.0015) { cur = target; render(); raf = 0; return; }
-    render();
-    raf = requestAnimationFrame(tick);
-  }
-
-  function setTarget(v) {
-    if (v === target) return;
-    target = v;
-    const name = v > 0 ? "design" : v < 0 ? "data" : "";
-    hero.dataset.active = name;
-    labels.design.setAttribute("aria-expanded", String(v > 0));
-    labels.data.setAttribute("aria-expanded", String(v < 0));
-    if (reduceMQ.matches) { cur = v; render(); return; }
-    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-  }
-
-  // let the Data side (ocean.js) reopen a side when you rise back to the hero
-  window.heroOpen = v => { cancelPeek(); setTarget(v); };
-
-  // ---------- auto-peek on touch devices ----------
-  let peekTimers = [];
-  function cancelPeek() { peekTimers.forEach(clearTimeout); peekTimers = []; }
-  function peek() {
-    if (!touchMQ.matches || reduceMQ.matches) return;
-    const at = (ms, fn) => peekTimers.push(setTimeout(fn, ms));
-    at(1500, () => setTarget(1));
-    at(2900, () => setTarget(-1));
-    at(4300, () => setTarget(0));
-  }
-
-  // ---------- input ----------
-  let lastPointer = "mouse";
-  hero.addEventListener("pointerdown", e => { lastPointer = e.pointerType; cancelPeek(); }, { passive: true });
-
-  const hover = v => e => { if (e.pointerType === "mouse") { cancelPeek(); setTarget(v); } };
-  sideD.addEventListener("pointerenter", hover(1));
-  sideA.addEventListener("pointerenter", hover(-1));
-  panels.design.addEventListener("pointerenter", hover(1));
-  panels.data.addEventListener("pointerenter", hover(-1));
-  hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") setTarget(0); });
-
-  // tap: open a side; tap it again (or the river) to close
-  sideD.addEventListener("click", () => { if (lastPointer !== "mouse") setTarget(target === 1 ? 0 : 1); });
-  sideA.addEventListener("click", () => { if (lastPointer !== "mouse") setTarget(target === -1 ? 0 : -1); });
-  hero.querySelector(".river").addEventListener("click", () => { if (lastPointer !== "mouse") setTarget(0); });
-
-  // label buttons: keyboard + tap toggle
-  labels.design.addEventListener("click", () => { cancelPeek(); setTarget(target === 1 ? 0 : 1); });
-  labels.data.addEventListener("click", () => { cancelPeek(); setTarget(target === -1 ? 0 : -1); });
-
-  // keyboard focus = hover
-  panels.design.addEventListener("focusin", () => { cancelPeek(); setTarget(1); });
-  panels.data.addEventListener("focusin", () => { cancelPeek(); setTarget(-1); });
-  for (const p of Object.values(panels)) {
-    p.addEventListener("focusout", e => {
-      if (!e.relatedTarget || !hero.contains(e.relatedTarget)) setTarget(0);
-    });
-  }
-  document.addEventListener("keydown", e => { if (e.key === "Escape") setTarget(0); });
+  // ocean.js / studio.js call this when you come back home; the homepage is static now
+  window.heroOpen = () => {};
 
   // ---------- boot ----------
   let rt = 0;
@@ -318,17 +231,11 @@
   });
 
   buildChips();
-  const start = () => {
-    measure();
-    layout();
-    requestAnimationFrame(() => {
-      document.body.classList.add("is-ready");
-      // preview a state: ?open=design | ?open=data
-      const open = new URLSearchParams(location.search).get("open");
-      if (open === "design" || open === "data") { reduceMQ.matches ? setTarget(open === "design" ? 1 : -1) : setTimeout(() => setTarget(open === "design" ? 1 : -1), 900); }
-      else peek();
-    });
-  };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
-  if (document.fonts) document.fonts.addEventListener?.("loadingdone", () => { measure(); layout(); });
+  const redraw = () => { measure(); layout(); };
+  redraw();
+  document.body.classList.add("is-ready");
+  if (document.fonts) {
+    document.fonts.ready.then(redraw);
+    document.fonts.addEventListener?.("loadingdone", redraw);
+  }
 })();

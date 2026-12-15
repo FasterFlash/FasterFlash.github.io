@@ -60,8 +60,8 @@
     else { history.replaceState(null, "", "#home"); close(); }
   }
 
-  // intro drop is done after ~2.5s: let letters take click wiggles from then on
-  setTimeout(() => letters.classList.add("is-settled"), 2600);
+  // no intro drop any more (static homepage): letters take click wiggles right away
+  letters.classList.add("is-settled");
 
   // ---------- the code ----------
   let step = 0, resetT;

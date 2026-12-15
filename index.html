@@ -114,7 +114,6 @@
             </g>
           </svg>
         </div>
-        <div class="dim"></div>
       </div>
       </div>
 
@@ -166,7 +165,6 @@
           <div class="band band--4"><svg class="crest" viewBox="0 0 2400 60" preserveAspectRatio="none"><path/></svg></div>
 
         </div>
-        <div class="dim"></div>
       </div>
       </div>
 
@@ -177,22 +175,18 @@
         <span class="tag"><span class="sr-only">, </span>Data engineer <span aria-hidden="true">·</span> Designer</span>
       </h1>
 
-      <!-- PANELS: label always visible; quote + link show when that side is open -->
-      <section class="panel panel--design" data-for="design" aria-labelledby="lbl-design">
-        <button class="label" id="lbl-design" type="button" aria-expanded="false" aria-controls="body-design">
-          Design
-        </button>
-        <div class="panel__body" id="body-design">
+      <!-- PANELS: label, quote and link are all visible straight away (no hover) -->
+      <section class="panel panel--design" aria-labelledby="lbl-design">
+        <h2 class="label" id="lbl-design">Design</h2>
+        <div class="panel__body">
           <p class="quote">Every pixel starts on paper.</p>
           <a class="cta" href="#design-about">See work <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
-      <section class="panel panel--data" data-for="data" aria-labelledby="lbl-data">
-        <button class="label" id="lbl-data" type="button" aria-expanded="false" aria-controls="body-data">
-          Data
-        </button>
-        <div class="panel__body" id="body-data">
+      <section class="panel panel--data" aria-labelledby="lbl-data">
+        <h2 class="label" id="lbl-data">Data</h2>
+        <div class="panel__body">
           <p class="quote">Raw streams in, clarity out.</p>
           <a class="cta" href="#about">See work <span aria-hidden="true">→</span></a>
         </div>

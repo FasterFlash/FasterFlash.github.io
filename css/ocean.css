@@ -52,7 +52,10 @@ html { scroll-snap-type: y mandatory; }
   width: 200%; height: 16px;
   pointer-events: none;
   filter: drop-shadow(0 -4px 4px rgba(15, 25, 40, .18));
-  animation: drift calc(38s + var(--k) * 7s) linear infinite;
+}
+/* the wavy edges only drift on desktops; on phones they stay still (saves constant repaints) */
+@media (hover: hover) and (pointer: fine) and (min-width: 821px) {
+  .stratum__crest { animation: drift calc(38s + var(--k) * 7s) linear infinite; }
 }
 .stratum__crest path { fill: var(--bg); }
 .stratum--about .stratum__crest { display: none; }

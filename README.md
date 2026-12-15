@@ -57,7 +57,7 @@ Pages refreshes in about a minute. Hard-refresh (Ctrl+F5) if you still see the o
 - `css/secret.css`, `js/secret.js`, `js/content-secret.js`: secret page
 - `images/meta/`: favicon, touch icon, share image
 - `css/ocean.css`: Data side (strips, cards, depth meter)
-- `js/hero.js`: river geometry, name layout, hover/tap/keyboard
+- `js/hero.js`: river geometry and name layout. The homepage is static since 15 Dec (no hover, no sliding, no looping animations; quotes and buttons always visible). The old interactive version is in `../portfolio_backup_2026-12-15`.
 - `js/content.js`: **ALL Data-side text, numbers and links. Edit words here only.**
 - `js/ocean.js`: builds the strips from content.js + navigation
 - `resumes/`: the 3 PDFs the Contact strip links to
@@ -83,7 +83,7 @@ Pages refreshes in about a minute. Hard-refresh (Ctrl+F5) if you still see the o
 - Hero: never animate clip-path per frame (caused Chrome flicker). Clip paths are built once per resize; opening a side only translates.
 
 ## Preview
-- `index.html?open=design` / `?open=data` (hero state), `index.html#projects` (Data strip).
+- `index.html#projects` (Data strip), `index.html#design-work` (Design section).
 
 ## Design side ("studio")
 - Files: `css/studio.css`, `js/studio.js`, `js/content-design.js` (**ALL Design text, images, links. Edit words here only.**), `images/web/` (web-sized copies, all < 200 KB; originals in `images/<event>/` are untouched).
